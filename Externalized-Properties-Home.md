@@ -1,5 +1,4 @@
-# Externalized Properties
-A lightweight and extensible library to resolve application properties from various external sources.
+Externalized Properties is lightweight and extensible library to resolve application properties from various external sources.
 
 
 ## [Twelve Factor Methodology](https://12factor.net)
