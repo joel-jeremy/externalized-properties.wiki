@@ -45,7 +45,7 @@ For Externalized Properties to know which property to resolve for property metho
 
 Externalized Properties provides ways to customize how it does its property resolution. This is achieved via `ExternalizedPropertyResolver`s. 
 
-There are a number of built-in resolvers but one anyone is free to implement resolvers of their own (for example, a resolver to resolve properties from a custom configuration server/database).
+There are a number of resolvers out-of-the-box but anyone is free to implement resolvers of their own (for example, a resolver to resolve properties from a custom configuration server/database).
 
 ## Built-in resolvers:
 - [System Property Resolver](https://github.com/jeyjeyemem/externalized-properties/blob/add-externalizedproperties-builder-default-methods/core/src/main/java/io/github/jeyjeyemem/externalizedproperties/core/resolvers/SystemPropertyResolver.java) - resolves properties Java's system properties.
@@ -56,13 +56,12 @@ There are a number of built-in resolvers but one anyone is free to implement res
 - [Composite Property Resolver](https://github.com/jeyjeyemem/externalized-properties/blob/add-externalizedproperties-builder-default-methods/core/src/main/java/io/github/jeyjeyemem/externalizedproperties/core/resolvers/CompositePropertyResolver.java) - enables composition of multiple resolvers.
 - [Caching Property Resolver](https://github.com/jeyjeyemem/externalized-properties/blob/add-externalizedproperties-builder-default-methods/core/src/main/java/io/github/jeyjeyemem/externalizedproperties/core/resolvers/CachingPropertyResolver.java) - enables caching of resolved properties.
 
-## Usage  
+## Resolver Registration
 Externalized Properties provides a way to register a set of resolvers during construction. 
 
 > `withDefaultResolvers` is a convenient way to register a default set of resolves which include [SystemPropertyResolver](https://github.com/jeyjeyemem/externalized-properties/blob/add-externalizedproperties-builder-default-methods/core/src/main/java/io/github/jeyjeyemem/externalizedproperties/core/resolvers/SystemPropertyResolver.java) and [EnvironmentVariablePropertyResolver](https://github.com/jeyjeyemem/externalized-properties/blob/add-externalizedproperties-builder-default-methods/core/src/main/java/io/github/jeyjeyemem/externalizedproperties/core/resolvers/EnvironmentVariablePropertyResolver.java).
 
 ```java
-// Configure with default resolvers which resolves from system properties and/or environment variables.
 ExternalizedProperties externalizedProperties = 
     ExternalizedProperties.builder()
         .withDefaultResolvers() // Register default resolvers
@@ -91,16 +90,34 @@ public interface IntegerProperties {
 ```
 Externalized Properties will through the registered conversion handlers and try to convert the property to the expected type. 
 
-## Usage
+There are a number out-of-the-box and again, anyone is free to implement conversion handlers of their own.
+## Built-in conversion handlers:
+- [Default Property Conversion Handler](https://github.com/jeyjeyemem/externalized-properties/blob/add-externalizedproperties-builder-default-methods/core/src/main/java/io/github/jeyjeyemem/externalizedproperties/core/conversion/handlers/DefaultPropertyConversionHandler.java)
+  - Delegates to the following conversion handlers:
+    - [Primitive Property Conversion Handler](https://github.com/jeyjeyemem/externalized-properties/blob/add-externalizedproperties-builder-default-methods/core/src/main/java/io/github/jeyjeyemem/externalizedproperties/core/conversion/handlers/PrimitivePropertyConversionHandler.java)
+    - [List Property Conversion Handler](https://github.com/jeyjeyemem/externalized-properties/blob/add-externalizedproperties-builder-default-methods/core/src/main/java/io/github/jeyjeyemem/externalizedproperties/core/conversion/handlers/ListPropertyConversionHandler.java)
+    - [Array Property Conversion Handler](https://github.com/jeyjeyemem/externalized-properties/blob/add-externalizedproperties-builder-default-methods/core/src/main/java/io/github/jeyjeyemem/externalizedproperties/core/conversion/handlers/ArrayPropertyConversionHandler.java)
+    - [Optional Property Conversion Handler](https://github.com/jeyjeyemem/externalized-properties/blob/add-externalizedproperties-builder-default-methods/core/src/main/java/io/github/jeyjeyemem/externalizedproperties/core/conversion/handlers/OptionalPropertyConversionHandler.java)
+- [Primitive Conversion Handler]
+  - Delegates to the following conversion handlers:
+    - [Integer Property Conversion Handler](https://github.com/jeyjeyemem/externalized-properties/blob/add-externalizedproperties-builder-default-methods/core/src/main/java/io/github/jeyjeyemem/externalizedproperties/core/conversion/handlers/IntegerPropertyConversionHandler.java)
+    - [Long Property Conversion Handler](https://github.com/jeyjeyemem/externalized-properties/blob/add-externalizedproperties-builder-default-methods/core/src/main/java/io/github/jeyjeyemem/externalizedproperties/core/conversion/handlers/LongPropertyConversionHandler.java)
+    - [Double Property Conversion Handler](https://github.com/jeyjeyemem/externalized-properties/blob/add-externalizedproperties-builder-default-methods/core/src/main/java/io/github/jeyjeyemem/externalizedproperties/core/conversion/handlers/DoublePropertyConversionHandler.java)
+    - [Float Property Conversion Handler](https://github.com/jeyjeyemem/externalized-properties/blob/add-externalizedproperties-builder-default-methods/core/src/main/java/io/github/jeyjeyemem/externalizedproperties/core/conversion/handlers/FloatPropertyConversionHandler.java)
+- [Integer Property Conversion Handler](https://github.com/jeyjeyemem/externalized-properties/blob/add-externalizedproperties-builder-default-methods/core/src/main/java/io/github/jeyjeyemem/externalizedproperties/core/conversion/handlers/IntegerPropertyConversionHandler.java) - converts properties to an int/Integer.
+- [Long Property Conversion Handler](https://github.com/jeyjeyemem/externalized-properties/blob/add-externalizedproperties-builder-default-methods/core/src/main/java/io/github/jeyjeyemem/externalizedproperties/core/conversion/handlers/LongPropertyConversionHandler.java) - converts properties to a long/Long.
+- [Double Property Conversion Handler](https://github.com/jeyjeyemem/externalized-properties/blob/add-externalizedproperties-builder-default-methods/core/src/main/java/io/github/jeyjeyemem/externalizedproperties/core/conversion/handlers/DoublePropertyConversionHandler.java) - converts properties to a double/Double.
+- [Float Property Conversion Handler](https://github.com/jeyjeyemem/externalized-properties/blob/add-externalizedproperties-builder-default-methods/core/src/main/java/io/github/jeyjeyemem/externalizedproperties/core/conversion/handlers/FloatPropertyConversionHandler.java) - converts properties to a float/Float.
+- [List Property Conversion Handler](https://github.com/jeyjeyemem/externalized-properties/blob/add-externalizedproperties-builder-default-methods/core/src/main/java/io/github/jeyjeyemem/externalizedproperties/core/conversion/handlers/ListPropertyConversionHandler.java) - converts properties to a List/Collection.
+- [Array Property Conversion Handler](https://github.com/jeyjeyemem/externalized-properties/blob/add-externalizedproperties-builder-default-methods/core/src/main/java/io/github/jeyjeyemem/externalizedproperties/core/conversion/handlers/ArrayPropertyConversionHandler.java) - converts properties to an array.
+- [Optional Property Conversion Handler](https://github.com/jeyjeyemem/externalized-properties/blob/add-externalizedproperties-builder-default-methods/core/src/main/java/io/github/jeyjeyemem/externalizedproperties/core/conversion/handlers/OptionalPropertyConversionHandler.java) - converts properties to an Optional.
+- [Enum Property Conversion Handler](https://github.com/jeyjeyemem/externalized-properties/blob/add-externalizedproperties-builder-default-methods/core/src/main/java/io/github/jeyjeyemem/externalizedproperties/core/conversion/handlers/EnumPropertyConversionHandler.java) - converts properties to a specified enum class.
+
+## Conversion Handler Registration
 
 > `withDefaultConversionHandlers` is a convenient way to register a default set of conversion handlers which are all contained in [DefaultPropertyConversionHandler](https://github.com/jeyjeyemem/externalized-properties/blob/add-externalizedproperties-builder-default-methods/core/src/main/java/io/github/jeyjeyemem/externalizedproperties/core/conversion/handlers/DefaultPropertyConversionHandler.java).
 
 ```java
-// Configure with default conversion handlers. Default can handle conversion of property values to the ff types:
-// - Primitives
-// - Lists/Collections
-// - Arrays
-// - Optional
 ExternalizedProperties externalizedProperties = 
     ExternalizedProperties.builder()
         .withDefaultConversionHandlers() // Register default conversion handlers
