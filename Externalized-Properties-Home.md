@@ -2,84 +2,124 @@ Externalized Properties is lightweight and extensible library to resolve applica
 
 
 ## [Twelve Factor Methodology](https://12factor.net)
-This library was inspired by the [The Twelve Factor Methodology](https://12factor.net)'s section [III. Config](https://12factor.net/config).  
+Externalized Properties was inspired by the [The Twelve Factor Methodology](https://12factor.net)'s section [III. Config](https://12factor.net/config).  
 
 The goal of this library is to make it easy for applications to implement configuration best practices by providing easy-to-use APIs as well as providing the flexibility to choose where to store their configurations/properties. 
 
-## Quick Start
+## Features
 
-The library makes the best of Java's strong typing by utilizing Java's Dynamic Proxy feature to create proxies of interfaces and encapsulating the actual property resolution.
+### Interface Proxying
+Externalized Properties works by creating proxies from interfaces via Java's Dynamic Proxy feature. 
+Basically, the library uses the interface as kind of a facade that encapsulates property resolution and other features.  
 
-It's as simple as creating an interface with methods marked with `@ExternalizedProperty` annotations to specify the property names:
+> Example interface:
 ```java
 public interface ApplicationProperties {
-    @ExternalizedProperty("APP_DATABASE_URL")
+    @ExternalizedProperty("DATABASE_URL")
     String databaseUrl();
-    @ExternalizedProperty("APP_DATABASE_PASSWORD")
-    String databasePassword();
+
+    @ExternalizedProperty("DATABASE_DRIVER")
+    String databaseDriver();
 }
 ```
-and creating a proxy by using the `ExternalizedProperties` API:
 
-```java 
-// Build an ExternalizedProperties instance.
-ExternalizedProperties externalizedProperties = ExternalizedProperties.builder()
-    .withDefault()
-    .build();
+The interface methods (_for our purposes we'll call them **property methods**_) will be tell how Externalized Properties will behave.  
+  
+To tell Externalized Properties what property needs to be resolved, the property methods need to be annotated with the `@ExternalizedProperty` annotation.
 
-// Create the proxy interface.
-ApplicationProperties props = externalizedProperties.initialize(ApplicationProperties.class);
+The property method's return type are also provides important information for Externalized Properties to know whether the resolved property value should go through [Property Conversion](#property-conversion) or not. By default, only `String`s are supported but this can be customized (see [Property Conversion](#property-conversion)).
 
-// Automatically resolve values from configured source.
-String databaseUrl = props.databaseUrl();
-String databasePassword = props.databasePassword();
+**Proxy Construction**  
+To be able to create proxies, an instance of `ExternalizedProperties` is needed:
+```java
+// Configure with default resolvers which resolves from system properties and/or environment variables.
+ExternalizedProperties externalizedProperties = 
+    ExternalizedProperties.builder()
+        .withDefaultResolvers() // Register default resolvers.
+        .resolvers(...) // Register custom resolvers.
+        .withDefaultConversionHandlers() // Register default conversion handlers
+        .conversionHandlers(...) // Register custom conversion handlers
+        .build();
 ```
+Once an `ExternaliedProperties` instance is available, proxies can now be created through it:
+```java
+// Configure with default resolvers which resolves from system properties and/or environment variables.
+ExternalizedProperties externalizedProperties = getExternalizedProperties();
 
-## Overview
+// Proxied interface.
+ApplicationProperties appProps = externalizedProperties.initialize(ApplicationProperties.class);
+``` 
 
-### ExternalizedProperties
-The core API for the Externalized Properties library. Given an interface, it creates a proxy which does the property resolution behind the scenes.
+### Property Resolution
+For Externalized Properties to know which property to resolve for property methods, it has to be annotated with the `@ExternalizedProperty` annotation and set its value attribute with the name of property.
 
-`ExternalizedProperties` can be configured to use a variety of resolvers to resolve property values:
+Externalized Properties provides ways to customize how it does its property resolution. This is achieved via `ExternalizedPropertyResolver`s. 
+
+There are a number of built-in resolvers but one anyone is free to implement resolvers of their own (for example, a resolver to resolve properties from a custom configuration server/database).
+
+**Built-in resolvers:**
+- [System Property Resolver](https://github.com/jeyjeyemem/externalized-properties/blob/add-externalizedproperties-builder-default-methods/core/src/main/java/io/github/jeyjeyemem/externalizedproperties/core/resolvers/SystemPropertyResolver.java) - resolves properties Java's system properties.
+- [Environment Variable Property Resolver](https://github.com/jeyjeyemem/externalized-properties/blob/add-externalizedproperties-builder-default-methods/core/src/main/java/io/github/jeyjeyemem/externalizedproperties/core/resolvers/EnvironmentVariablePropertyResolver.java) - resolves properties from environment variables.
+- [Map Property Resolver](https://github.com/jeyjeyemem/externalized-properties/blob/add-externalizedproperties-builder-default-methods/core/src/main/java/io/github/jeyjeyemem/externalizedproperties/core/resolvers/MapPropertyResolver.java) - resolves properties from a given Map/Properties.
+
+**There are also some built-in resolver decorators to enhance other resolvers:**
+- [Composite Property Resolver](https://github.com/jeyjeyemem/externalized-properties/blob/add-externalizedproperties-builder-default-methods/core/src/main/java/io/github/jeyjeyemem/externalizedproperties/core/resolvers/CompositePropertyResolver.java) - enables composition of multiple resolvers.
+- [Caching Property Resolver](https://github.com/jeyjeyemem/externalized-properties/blob/add-externalizedproperties-builder-default-methods/core/src/main/java/io/github/jeyjeyemem/externalizedproperties/core/resolvers/CachingPropertyResolver.java) - enables caching of resolved properties.
+
+**Usage**  
+Externalized Properties provides a way to register a set of resolvers during construction. 
+
+> `withDefaultResolvers` is a convenient way to register a default set of resolves which include [SystemPropertyResolver](https://github.com/jeyjeyemem/externalized-properties/blob/add-externalizedproperties-builder-default-methods/core/src/main/java/io/github/jeyjeyemem/externalizedproperties/core/resolvers/SystemPropertyResolver.java) and [EnvironmentVariablePropertyResolver](https://github.com/jeyjeyemem/externalized-properties/blob/add-externalizedproperties-builder-default-methods/core/src/main/java/io/github/jeyjeyemem/externalizedproperties/core/resolvers/EnvironmentVariablePropertyResolver.java).
 
 ```java
 // Configure with default resolvers which resolves from system properties and/or environment variables.
-ExternalizedProperties defaultExternalizedProperties = 
+ExternalizedProperties externalizedProperties = 
     ExternalizedProperties.builder()
-        .withDefaultResolvers()
+        .withDefaultResolvers() // Register default resolvers
+        .resolvers(...) // Register custom resolvers
         .build();
-```
-```java
-// Configure with builtin + custom resolvers.
-ExternalizedProperties customExternalizedProperties = 
-    ExternalizedProperties.builder()
-        .resolvers(
-            new SystemPropertyResolver(),
-            new MyCustomAwsSsmResolver()
-        )
-        .build();
+
+// Proxied interface.
+ApplicationProperties appProps = externalizedProperties.initialize(ApplicationProperties.class);
+
+// Start resolving properties.
+String databaseUrl = appProps.databaseUrl();
 ```
 
-`ExternalizedProperties` can also be configured to use a variety of conversion handlers which will be used to convert resolved property to match the expected property type:
+### Property Conversion
+By default, Externalized Properties only support `String` properties. This can be enhanced by via `ResolvedPropertyConversionHandler`s.
+
+If a property method declares a return type that is not `String` e.g.
+```java
+public interface IntegerProperties {
+    @ExternalizedProperties("THREAD_POOL_SIZE")
+    int threadPoolSize();
+
+    @ExternalizedProperties("VALID_NUMBERS")
+    List<Integer> validNumbers();
+}
+```
+Externalized Properties will through the registered conversion handlers and try to convert the property to the expected type. 
+
+**Usage**
+
+> `withDefaultConversionHandlers` is a convenient way to register a default set of conversion handlers which are all contained in [DefaultPropertyConversionHandler](https://github.com/jeyjeyemem/externalized-properties/blob/add-externalizedproperties-builder-default-methods/core/src/main/java/io/github/jeyjeyemem/externalizedproperties/core/conversion/handlers/DefaultPropertyConversionHandler.java).
 
 ```java
-// Configure with default conversion handlers. These can handle conversion of property values to the ff types:
+// Configure with default conversion handlers. Default can handle conversion of property values to the ff types:
 // - Primitives
 // - Lists/Collections
 // - Arrays
 // - Optional
-ExternalizedProperties defaultExternalizedProperties = 
+ExternalizedProperties externalizedProperties = 
     ExternalizedProperties.builder()
-        .withDefaultConversionHandlers()
+        .withDefaultConversionHandlers() // Register default conversion handlers
+        .conversionHandlers(...) // Register custom conversion handlers
         .build();
-```
-```java
-// Configure with builtin + custom conversion handler.
-ExternalizedProperties customExternalizedProperties = 
-    ExternalizedProperties.builder()
-        .conversionHandlers(
-            new PrimitiveConversionHandler(),
-            new MyCustomJsonConversionHandler()
-        )
-        .build();
+
+// Proxied interface.
+IntegerProperties intProps = externalizedProperties.initialize(IntegerProperties.class);
+
+// Thread pool size property is converted to an int.
+int threadPoolSize = intProps.threadPoolSize();
 ```
