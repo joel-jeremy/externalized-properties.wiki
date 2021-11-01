@@ -47,12 +47,12 @@ Externalized Properties provides ways to customize how it does its property reso
 
 There are a number of resolvers out-of-the-box but anyone is free to implement resolvers of their own (for example, a resolver to resolve properties from a custom configuration server/database).
 
-## ExternalizedPropertyResolver Out-of-the-Box:
+## Resolvers Out-of-the-Box
 - [System Property Resolver](https://github.com/jeyjeyemem/externalized-properties/blob/add-externalizedproperties-builder-default-methods/core/src/main/java/io/github/jeyjeyemem/externalizedproperties/core/resolvers/SystemPropertyResolver.java) - resolves properties Java's system properties.
 - [Environment Variable Property Resolver](https://github.com/jeyjeyemem/externalized-properties/blob/add-externalizedproperties-builder-default-methods/core/src/main/java/io/github/jeyjeyemem/externalizedproperties/core/resolvers/EnvironmentVariablePropertyResolver.java) - resolves properties from environment variables.
 - [Map Property Resolver](https://github.com/jeyjeyemem/externalized-properties/blob/add-externalizedproperties-builder-default-methods/core/src/main/java/io/github/jeyjeyemem/externalizedproperties/core/resolvers/MapPropertyResolver.java) - resolves properties from a given Map/Properties.
 
-### There are also some built-in resolver decorators to enhance other resolvers:
+**There are also some built-in resolver decorators to enhance other resolvers:**
 - [Composite Property Resolver](https://github.com/jeyjeyemem/externalized-properties/blob/add-externalizedproperties-builder-default-methods/core/src/main/java/io/github/jeyjeyemem/externalizedproperties/core/resolvers/CompositePropertyResolver.java) - enables composition of multiple resolvers.
 - [Caching Property Resolver](https://github.com/jeyjeyemem/externalized-properties/blob/add-externalizedproperties-builder-default-methods/core/src/main/java/io/github/jeyjeyemem/externalizedproperties/core/resolvers/CachingPropertyResolver.java) - enables caching of resolved properties.
 
@@ -92,7 +92,7 @@ Externalized Properties will through the registered conversion handlers and try 
 
 There are a number out-of-the-box and again, anyone is free to implement conversion handlers of their own.
 
-## ResolvedPropertyConversionHandler Out-of-the-Box:
+## Conversion Handlers Out-of-the-Box
 - [Default Property Conversion Handler](https://github.com/jeyjeyemem/externalized-properties/blob/add-externalizedproperties-builder-default-methods/core/src/main/java/io/github/jeyjeyemem/externalizedproperties/core/conversion/handlers/DefaultPropertyConversionHandler.java)
   - Delegates to the following conversion handlers:
     - [Primitive Property Conversion Handler](https://github.com/jeyjeyemem/externalized-properties/blob/add-externalizedproperties-builder-default-methods/core/src/main/java/io/github/jeyjeyemem/externalizedproperties/core/conversion/handlers/PrimitivePropertyConversionHandler.java)
